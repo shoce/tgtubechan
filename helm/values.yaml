@@ -1,10 +1,11 @@
 ---
 
-AppName: tgtubechan
+AppName: "tgtubechan"
 
-ImageNameGithubTgTubeChan: ghcr.io/shoce/tgtubechan
+ImageNameGithubTgTubeChan: "ghcr.io/shoce/tgtubechan"
 ImageTagGithubTgTubeChan: ""
 
-YssUrl: https://yss/tgtubechan
+YssUrl: "https://yss/tgtubechan"
+YssPass: ""
 
 

@@ -1,7 +1,7 @@
-apiVersion: v2
-name: helm.tgtubechan
-description: Telegram bot to mirror Youtube channels to Telegram channels
-type: application
-version: __VERSION__
-home: https://github.com/shoce/tgtubechan/tree/main/helm/
+apiVersion: "v2"
+name: "helm.tgtubechan"
+description: "Telegram bot to mirror Youtube channels to Telegram channels"
+type: "application"
+version: "0.0.0-version"
+home: "https://github.com/shoce/tgtubechan/tree/main/helm/"
 
