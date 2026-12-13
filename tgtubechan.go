@@ -186,18 +186,15 @@ func ConfigGet() (err error) {
 }
 
 func TgGetUpdates() (err error) {
-
 	var updatesoffset int64
-	if len(Config.TgUpdateLog) > 0 {
+	if len(Config.TgUpdateLog)>0 {
 		updatesoffset = Config.TgUpdateLog[len(Config.TgUpdateLog)-1] + 1
 	}
-
 	var uu []tg.Update
 	uu, _, err = tg.GetUpdates(updatesoffset)
 	if err != nil {
 		return EF("tg.GetUpdates %v", err)
 	}
-
 	for _, u := range uu {
 		perr(F("Update %s", strings.ReplaceAll(tg.F("%+v", u), NL, "<NL>")))
 		if slices.Contains(Config.TgUpdateLog, u.UpdateId) {
@@ -208,10 +205,8 @@ func TgGetUpdates() (err error) {
 		if len(Config.TgUpdateLog) > Config.TgUpdateLogMaxSize {
 			Config.TgUpdateLog = Config.TgUpdateLog[len(Config.TgUpdateLog)-Config.TgUpdateLogMaxSize:]
 		}
-		if err := Config.Put(); err != nil {
-			return EF("Config.Put %v", err)
-		}
-
+		err = Config.Put()
+		if err!=nil { return EF("Config.Put %v", err) }
 		if u.MyChatMember.Date != 0 {
 			mcm := u.MyChatMember
 			tglog(F("@MyChatMember %#v", mcm))
@@ -219,17 +214,13 @@ func TgGetUpdates() (err error) {
 			if mcm.Chat.Type != "channel" { continue }
 			if mcm.NewChatMember.User.Id != TgBotUserId { continue }
 			if mcm.NewChatMember.Status == "administrator" {
-
 				chatfullinfo, err := tg.GetChat(mcm.Chat.Id)
 				if err!=nil { return EF("tg.GetChat <%d> %v", mcm.Chat.Id, err) }
 				perr(F("DEBUG chatfullinfo.Description [%s]", chatfullinfo.Description))
-
 				// https://pkg.go.dev/regexp#Regexp.FindStringSubmatch
 				ssm := YtChannelRe.FindStringSubmatch(chatfullinfo.Description)
 				perr(F("DEBUG YtChannelRe.FindStringSubmatch chatfullinfo.Description %#v", ssm))
-
 				if len(ssm) != 2 { continue }
-
 				newchannel := TgTubeChanChannel{
 					YtUsername: ssm[1],
 					TgChatId: FI(mcm.Chat.Id, 10),
@@ -238,7 +229,6 @@ func TgGetUpdates() (err error) {
 					TgSkipDescription: false,
 				}
 				tglog(F("DEBUG new channel %#v", newchannel))
-
 				addchannel := true
 				for i := range Config.Channels {
 					if Config.Channels[i].YtUsername == newchannel.YtUsername {
@@ -263,9 +253,7 @@ func TgGetUpdates() (err error) {
 				if chatfullinfo.Photo.BigFileId=="" {
 					tglog(F("gonna set photo for chat [%s]", mcm.Chat.Title))
 				}
-
 			} else if mcm.NewChatMember.Status == "left" {
-
 				for i := range Config.Channels {
 					if Config.Channels[i].TgChatId == FI(mcm.Chat.Id, 10) {
 						Config.Channels[i].Suspend = true
@@ -274,14 +262,10 @@ func TgGetUpdates() (err error) {
 						if err!=nil { return EF("Config.Put %v", err) }
 					}
 				}
-
 			}
-
 		}
 	}
-
 	return nil
-
 }
 
 func processYtChannel(channel *TgTubeChanChannel) (err error) {
@@ -689,26 +673,21 @@ func tglog(msg string) (err error) {
 }
 
 func (config *TgTubeChanConfig) Get() error {
-	req, err := http.NewRequest(http.MethodGet, YssClient.Url, nil)
+	bb, err := YssClient.Get("")
 	if err!=nil { return err }
-	resp, err := http.DefaultClient.Do(req)
+	perr(F("DEBUG Config.Get url [%s] len<%d>", YssClient.Url, len(bb)))
+	//perr(F("DEBUG Config {%#v}", Config))
+	err = yaml.Unmarshal(bb, config)
 	if err!=nil { return err }
-	if resp.StatusCode != 200 { return EF("yss response status %s", resp.Status) }
-	rbb, err := io.ReadAll(resp.Body)
-	if err!=nil { return err } 
-	if err := yaml.Unmarshal(rbb, config); err != nil { return err } 
-	//perr(F("DEBUG Config.Get %+v", config)) 
 	return nil
 }
 func (config *TgTubeChanConfig) Put() error {
-	//perr(F("DEBUG Config.Put %s %+v", YssClient.Url, config)) 
-	rbb, err := yaml.MarshalWithOptions(config, yaml.JSON(), yaml.Flow(false))
-	if err!=nil { return err } 
-	req, err := http.NewRequest(http.MethodPut, YssClient.Url, bytes.NewBuffer(rbb))
-	if err!=nil { return err } 
-	resp, err := http.DefaultClient.Do(req)
+	// https://pkg.go.dev/github.com/goccy/go-yaml#MarshalWithOptions
+	bb, err := yaml.MarshalWithOptions(config, yaml.JSON(), yaml.Flow(false))
 	if err!=nil { return err }
-	if resp.StatusCode != 200 { return EF("yss response status %s", resp.Status) } 
+	perr(F("DEBUG Config.Put url [%s] len<%d> %+v", YssClient.Url, len(bb)))
+	err = YssClient.Put("", bb)
+	if err!=nil { return err }
 	return nil
 }
 
@@ -722,7 +701,9 @@ func init() {
 		exit(1)
 	}
 	YssClient.Url = os.Getenv("YssUrl")
+	perr(F("INFO YssClient.Url [%s]", YssClient.Url))
 	YssClient.Pass = os.Getenv("YssPass")
+	perr(F("DEBUG YssClient.Pass [%s]", YssClient.Pass))
 	if YssClient.Url=="" {
 		perr("ERROR YssUrl empty")
 		exit(1)

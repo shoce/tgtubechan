@@ -6,6 +6,7 @@ require (
 	github.com/goccy/go-yaml v1.19.2
 	github.com/kkdai/youtube/v2 v2.10.8
 	github.com/shoce/tg v0.261213.1014
+	github.com/shoce/yss v0.0.0-20261212233156-ce6cf4337b8d
 	golang.org/x/exp v0.0.0-20261211212107-2c960c75c82f
 	golang.org/x/image v0.49.0
 	google.golang.org/api v0.318.0
@@ -18,7 +19,7 @@ require (
 	github.com/bitly/go-simplejson v0.5.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dlclark/regexp2/v2 v2.14.0 // indirect
-	github.com/dop251/goja v0.0.0-20261212152308-d06156346660 // indirect
+	github.com/dop251/goja v0.0.0-20261213162428-9f912ea52f97 // indirect
 	github.com/felixge/httpsnoop v1.1.0 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
@@ -28,7 +29,6 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.26 // indirect
 	github.com/googleapis/gax-go/v2 v2.27.1 // indirect
-	github.com/shoce/yss v0.0.0-20261212233156-ce6cf4337b8d // indirect
 	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.73.0 // indirect
 	go.opentelemetry.io/otel v1.48.0 // indirect
