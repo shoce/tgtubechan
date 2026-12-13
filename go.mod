@@ -6,7 +6,7 @@ require (
 	github.com/goccy/go-yaml v1.19.2
 	github.com/kkdai/youtube/v2 v2.10.8
 	github.com/shoce/tg v0.261213.1014
-	github.com/shoce/yss v0.0.0-20261212233156-ce6cf4337b8d
+	github.com/shoce/yss v0.0.0-20261213201709-d8e20b0a7f8b
 	golang.org/x/exp v0.0.0-20261211212107-2c960c75c82f
 	golang.org/x/image v0.49.0
 	google.golang.org/api v0.318.0
@@ -24,7 +24,7 @@ require (
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-sourcemap/sourcemap v2.1.4+incompatible // indirect
-	github.com/google/pprof v0.0.0-20261211224611-a146631e369a // indirect
+	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b // indirect
 	github.com/google/s2a-go v0.1.11 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.26 // indirect
