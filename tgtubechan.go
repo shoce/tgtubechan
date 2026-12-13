@@ -1,5 +1,6 @@
 /*
 F("%d", 
+DEBUG { @Suspend
 */
 /*
 https://github.com/shoce/tgtubechan/actions/
@@ -126,14 +127,15 @@ func ConfigGet() (err error) {
 	if err!=nil { return err }
 	if Config.DEBUG {
 		tg.DEBUG = true
+		YssClient.DEBUG = true
 	}
 	perr(F("INFO DEBUG <%t>", Config.DEBUG))
 	if Config.Interval==0 {
 		Config.Interval, err = time.ParseDuration(IntervalDefault)
 		if err!=nil { return EF("time.ParseDuration IntervalDefault [%s] %v", IntervalDefault, err) }
 	}
-	perr(F("Interval <%s>", Config.Interval))
-	perr(F("TgApiUrl [%s]", Config.TgApiUrl))
+	perr(F("INFO Interval <%s>", Config.Interval))
+	perr(F("INFO TgApiUrl [%s]", Config.TgApiUrl))
 	if Config.TgApiUrl=="" { return EF("TgApiUrl empty") }
 	tg.ApiUrl = Config.TgApiUrl
 	if Config.TgToken=="" { return EF("TgToken empty") }
@@ -146,11 +148,11 @@ func ConfigGet() (err error) {
 	tg.ApiToken = Config.TgToken
 	if Config.TgChatId=="" { return EF("TgChatId empty") } 
 	if Config.TgBossId=="" { return EF("TgBossId empty") } 
-	perr(F("TgUpdateLog %v", Config.TgUpdateLog))
+	perr(F("INFO TgUpdateLog %v", Config.TgUpdateLog))
 	if Config.TgUpdateLogMaxSize <= 0 {
 		Config.TgUpdateLogMaxSize = TgUpdateLogMaxSizeDefault
 	}
-	perr(F("TgUpdateLogMaxSize <%d>", Config.TgUpdateLogMaxSize))
+	perr(F("INFO TgUpdateLogMaxSize <%d>", Config.TgUpdateLogMaxSize))
 	if Config.TgPlaylistVideosInterval==0 { Config.TgPlaylistVideosInterval = 7 * time.Second } 
 	if Config.TgAudioBitrateKbps==0 { return EF("TgAudioBitrateKbps empty") } 
 	perr(F("INFO DssUrl [%s]", Config.DssUrl)) 
@@ -166,20 +168,20 @@ func ConfigGet() (err error) {
 	if YtSvc, err = youtube.NewService(Ctx, youtubeoption.WithAPIKey(Config.YtKey)); err!=nil { return EF("youtube NewService %v", err) } 
 	if Config.YtMaxResults==0 { Config.YtMaxResults = 50 } 
 	if Config.YtThrottle==0 { Config.YtThrottle = 12 }
-	perr(F("DEBUG YtThrottle <%d>", Config.YtThrottle)) 
+	perr(F("INFO YtThrottle <%d>", Config.YtThrottle)) 
 	if Config.YtCheckInterval==0 {
 		Config.YtCheckInterval, err = time.ParseDuration(YtCheckIntervalDefault)
 		if err!=nil { return EF("time.ParseDuration YtCheckIntervalDefault [%s] %v", YtCheckIntervalDefault, err) }
 	}
-	perr(F("YtCheckInterval <%s>", Config.YtCheckInterval))
-	perr(F("YtCheckLast <%s>", Config.YtCheckLast))
-	perr(F("FfmpegPath [%s]", Config.FfmpegPath))
-	perr(F("FfmpegGlobalOptions %s", AtonListStrings(Config.FfmpegGlobalOptions)))
-	perr("DEBUG Channels (")
+	perr(F("INFO YtCheckInterval <%s>", Config.YtCheckInterval))
+	perr(F("INFO YtCheckLast <%s>", Config.YtCheckLast))
+	perr(F("DEBUG FfmpegPath [%s]", Config.FfmpegPath))
+	perr(F("DEBUG FfmpegGlobalOptions %s", AtonListStrings(Config.FfmpegGlobalOptions)))
+	perr("DEBUG Channels")
 	for _, channel := range Config.Channels {
-		perr(F("DEBUG { @Suspend <%d> @YtUsername [%s] @YtLast <%s> }", BTOI[channel.Suspend], channel.YtUsername, channel.YtLast))
+		perr(F("DEBUG Suspend<%d> YtUsername[%s] YtLast<%s>", BTOI[channel.Suspend], channel.YtUsername, channel.YtLast))
 	}
-	perr("DEBUG )")
+	perr("DEBUG")
 	return nil
 }
 
@@ -308,7 +310,6 @@ func processYtChannel(channel *TgTubeChanChannel) (err error) {
 		err = Config.Put()
 		if err!=nil { return EF("Config.Put %v", err) }
 	}
-
 	var videos []youtube.PlaylistItemSnippet
 	// https://developers.google.com/youtube/v3/docs/playlistItems/list
 	playlistitemslistcall := YtSvc.PlaylistItems.List([]string{"id", "snippet", "contentDetails"}).MaxResults(Config.YtMaxResults)
@@ -402,7 +403,7 @@ func processYtChannel(channel *TgTubeChanChannel) (err error) {
 					))
 				if _, tgerr := tg.SendMessage(tg.SendMessageRequest{
 					ChatId: channel.TgChatId,
-					Text:   tgmsg,
+					Text: tgmsg,
 					LinkPreviewOptions: tg.LinkPreviewOptions{IsDisabled: true},
 				}); tgerr!=nil {
 					return EF("tg.SendMessage %v", tgerr)
@@ -439,13 +440,9 @@ func processYtChannel(channel *TgTubeChanChannel) (err error) {
 		)
 		var audioFormat ytdl.Format
 		for _, f := range vinfo.Formats.WithAudioChannels() {
-			if ! strings.HasPrefix(f.MimeType, "audio/mp4") {
-				continue
-			}
+			if ! strings.HasPrefix(f.MimeType, "audio/mp4") { continue }
 			perr(F("DEBUG format size <%dmb> AudioTrack %+v", f.ContentLength>>20, f.AudioTrack))
-			if f.AudioTrack != nil && !strings.HasSuffix(f.AudioTrack.DisplayName, " original") {
-				continue
-			}
+			if f.AudioTrack != nil && !strings.HasSuffix(f.AudioTrack.DisplayName, " original") { continue }
 			if audioFormat.Bitrate == 0 || f.Bitrate > audioFormat.Bitrate {
 				perr("DEBUG pick")
 				audioFormat = f
@@ -672,7 +669,7 @@ func fmttime(t time.Time) string {
 }
 
 func perr(msg string) {
-	if strings.HasPrefix(msg, "DEBUG ") && ! Config.DEBUG { return }
+	if strings.HasPrefix(msg, "DEBUG") && ! Config.DEBUG { return }
 	tnow := time.Now()
 	if Config.TgToken!="" { msg = strings.ReplaceAll(msg, Config.TgToken, "[Config.TgToken]") }
 	if Config.YtKey!="" { msg = strings.ReplaceAll(msg, Config.YtKey, "[Config.YtKey]") }
@@ -724,7 +721,8 @@ func init() {
 		perr("ERROR YtChannelRe regexp must have one subexpression")
 		exit(1)
 	}
-	if v := os.Getenv("YssUrl"); v!="" { YssClient.Url = v }
+	YssClient.Url = os.Getenv("YssUrl")
+	YssClient.Pass = os.Getenv("YssPass")
 	if YssClient.Url=="" {
 		perr("ERROR YssUrl empty")
 		exit(1)
